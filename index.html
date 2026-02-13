@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orions Melody | Pro Master Edition</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #d4af37;
+            --dark: #0f0f0f;
+            --light: #ffffff;
+            --gray: #f8f9fa;
+            --accent: #e67e22;
+            --glass: rgba(15, 15, 15, 0.98);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--gray); color: #333; overflow-x: hidden; }
+
+        /* --- HEADER & NAVIGATION --- */
+        header {
+            position: fixed; top: 0; width: 100%; padding: 15px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000; background: var(--glass); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .logo { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--primary); text-decoration: none; font-weight: 700; cursor: pointer; }
+
+        .nav-links { display: flex; list-style: none; gap: 20px; }
+        .nav-links a { color: #ccc; text-decoration: none; font-size: 13px; font-weight: 500; text-transform: uppercase; transition: 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: var(--primary); text-shadow: 0 0 10px var(--primary); }
+
+        /* SEARCH BAR */
+        .search-container {
+            background: rgba(255,255,255,0.05); border: 1px solid #444; border-radius: 20px; 
+            padding: 5px 15px; display: flex; align-items: center; transition: 0.3s;
+        }
+        .search-container:hover { border-color: var(--primary); background: rgba(255,255,255,0.1); }
+        .search-container input { background: transparent; border: none; outline: none; color: #fff; width: 130px; font-size: 14px; }
+        .search-container i { color: var(--primary); margin-left: 8px; cursor: pointer; }
+
+        .user-icons { display: flex; align-items: center; gap: 20px; }
+        .icon-btn { position: relative; color: var(--primary); font-size: 20px; cursor: pointer; transition: 0.3s; }
+        .badge { position: absolute; top: -8px; right: -10px; background: var(--accent); color: white; font-size: 10px; padding: 2px 6px; border-radius: 50%; font-weight: bold; }
+        .profile-pic { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--primary); cursor: pointer; object-fit: cover; }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 40vh; background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1600');
+            background-size: cover; background-position: center; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; color: white; text-align: center; margin-top: 70px;
+        }
+
+        /* --- CATEGORY MENU --- */
+        .category-bar {
+            display: flex; justify-content: center; gap: 10px; padding: 25px 0;
+            background: #fff; position: sticky; top: 72px; z-index: 900; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .cat-btn {
+            padding: 8px 20px; border: 1px solid #eee; background: #fff; border-radius: 25px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.3s; color: #666;
+        }
+        .cat-btn:hover, .cat-btn.active { background: var(--dark); color: var(--primary); border-color: var(--dark); }
+
+        /* --- PRODUCT GRID --- */
+        .container { padding: 40px 10%; display: none; animation: fadeIn 0.5s ease; }
+        .active-container { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; }
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.05); transition: 0.4s; cursor: pointer; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 230px; object-fit: cover; }
+        .card-body { padding: 20px; text-align: center; }
+        .card-price { color: var(--primary); font-weight: bold; font-size: 18px; margin-top: 5px; }
+
+        /* --- MODALS --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px;
+        }
+        .modal-content {
+            background: white; width: 100%; max-width: 850px; border-radius: 20px;
+            display: flex; position: relative; overflow: hidden; animation: slideUp 0.4s ease forwards;
+        }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .modal-left { flex: 1; background: #000; }
+        .modal-left img { width: 100%; height: 100%; object-fit: cover; }
+        .modal-right { flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: center; }
+        
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #333; z-index: 10; }
+
+        /* Order Controls (Quantity) */
+        .qty-control { display: flex; align-items: center; gap: 15px; margin: 20px 0; }
+        .qty-btn { width: 35px; height: 35px; border: 1px solid #ddd; background: white; border-radius: 5px; cursor: pointer; font-size: 18px; }
+        .qty-btn:hover { background: #f0f0f0; }
+        
+        .btn-main { background: var(--dark); color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; }
+        .btn-main:hover { background: var(--primary); color: #000; }
+
+        /* Cart View */
+        .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .del-item { color: #e74c3c; cursor: pointer; font-size: 14px; }
+
+        /* Profile Editing */
+        .edit-input { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; }
+
+        /* --- ABOUT --- */
+        .about-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+        .about-wrap img { width: 100%; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+
+        footer { background: #111; color: #555; text-align: center; padding: 40px; font-size: 12px; margin-top: 50px; }
+
+        @media (max-width: 768px) { .modal-content { flex-direction: column; } .modal-left { height: 250px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="showMainPage()">Orions Melody</div>
+        <ul class="nav-links">
+            <li><a onclick="filterByGlobal('all')">Katalogu</a></li>
+            <li><a onclick="filterByGlobal('new')">Koleksionet e Reja</a></li>
+            <li><a onclick="showContainer('aboutPage')">Rreth Nesh</a></li>
+        </ul>
+        <div class="search-container">
+            <input type="text" id="liveSearch" placeholder="Kërko produktin...">
+            <i class="fas fa-search"></i>
+        </div>
+        <div class="user-icons">
+            <div class="icon-btn" onclick="openCart()">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="badge" id="cartBadgeCount">0</span>
+            </div>
+            <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=200" class="profile-pic" onclick="openProfile()">
+        </div>
+    </header>
+
+    <div class="hero" id="heroSec">
+        <h1 style="font-family: 'Playfair Display'; font-size: 50px; color: var(--primary);">Melodia Fillon Këtu</h1>
+        <p>Eksploro botën e instrumenteve profesionale</p>
+    </div>
+
+    <div class="category-bar" id="catBar">
+        <button class="cat-btn active" onclick="filterByCat('all', this)">Të Gjitha</button>
+        <button class="cat-btn" onclick="filterByCat('guitar', this)">Guitar</button>
+        <button class="cat-btn" onclick="filterByCat('piano', this)">Piano</button>
+        <button class="cat-btn" onclick="filterByCat('drums', this)">Drums</button>
+        <button class="cat-btn" onclick="filterByCat('acc', this)">Acc</button>
+        <button class="cat-btn" onclick="filterByCat('other', this)">Other</button>
+    </div>
+
+    <main id="shopPage" class="container active-container">
+        <h2 style="text-align: center; margin-bottom: 30px;" id="shopHeadline">Katalogu Premium</h2>
+        <div class="grid" id="productGrid"></div>
+    </main>
+
+    <section id="aboutPage" class="container">
+        <h2 style="text-align: center; margin-bottom: 40px;">Historia e Orions Melody</h2>
+        <div class="about-wrap">
+            <div>
+                <p>Ne jemi dyqani më i madh online në Shqipëri për instrumente muzikorë. Qëllimi ynë është të pajisim çdo artist me mjetet më cilësore në treg. Kenaqesia juaj eshte pergjegjesia jone!</p>
+                <p style="margin-top: 20px;"><b>Na kontaktoni:</b><br><i class="fas fa-envelope"></i> orionsmelody@gmail.com<br><i class="fas fa-phone"></i> 0696767670</p>
+            </div>
+            <img src="https://i.pinimg.com/1200x/ce/72/e0/ce72e0e146712726d06ececad44e29f7.jpg">
+        </div>
+    </section>
+
+    <div class="modal" id="prodModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal('prodModal')">&times;</span>
+            <div class="modal-left"><img id="mImg" src=""></div>
+            <div class="modal-right">
+                <h2 id="mTitle" class="modal-title"></h2>
+                <div id="mStars" style="color: #f1c40f; margin: 10px 0;"></div>
+                <p id="mDesc" style="color: #666; font-size: 14px; margin-bottom: 20px;"></p>
+                <h3 id="mPrice" style="color: var(--primary); margin-bottom: 20px;"></h3>
+                
+                <div class="qty-control">
+                    <span>Sasia:</span>
+                    <button class="qty-btn" onclick="changeQty(-1)">-</button>
+                    <span id="qtyVal" style="font-weight: bold;">1</span>
+                    <button class="qty-btn" onclick="changeQty(1)">+</button>
+                </div>
+                <button class="btn-main" onclick="handleAddToCart()">Shto në Shportë</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="cartModal">
+        <div class="modal-content" style="max-width: 450px; display: block; padding: 40px;">
+            <span class="close-btn" onclick="closeModal('cartModal')">&times;</span>
+            <h2 style="margin-bottom: 25px;">Shporta Juaj</h2>
+            <div id="cartListItems" style="margin-bottom: 20px; max-height: 300px; overflow-y: auto;"></div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size: 20px; border-top: 2px solid #eee; padding-top: 15px;">
+                <span>Total:</span><span id="cartTotalSum">0 €</span>
+            </div>
+            <button class="btn-main" style="margin-top: 25px;">Vazhdo te Pagesa</button>
+        </div>
+    </div>
+
+    <div class="modal" id="profileModal">
+        <div class="modal-content" style="max-width: 400px; display: block; padding: 40px; text-align: center;">
+            <span class="close-btn" onclick="closeModal('profileModal')">&times;</span>
+            <div id="profView">
+                <img src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=200" style="width:100px; height:100px; border-radius:50%; border:3px solid var(--primary); object-fit: cover;">
+                <h3 id="pDispName" style="margin-top: 15px;">Xhevdet Gamijani</h3>
+                <p id="pDispEmail" style="color: #777;">renreni@gmail.com</p>
+                <div style="background: #f9f9f9; padding:15px; border-radius:10px; margin: 20px 0; display:flex; justify-content: space-around;">
+                    <div><b>17</b><br><small>Porosi</small></div>
+                    <div><b>Gold</b><br><small>Statusi</small></div>
+                </div>
+                <button class="btn-main" onclick="toggleEdit(true )">Edito Profilin</button>
+            </div>
+            <div id="profEdit" style="display: none; text-align: left;">
+                <label>Emri i Plotë</label><input type="text" id="inName" class="edit-input">
+                <label>Email</label><input type="email" id="inEmail" class="edit-input">
+                <button class="btn-main" onclick="saveProfile()" style="background: var(--primary); color: black;">Ruaj</button>
+                <button class="btn-main" onclick="toggleEdit(false)" style="background: #eee; color: black; margin-top: 10px;">Anulo</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>&copy; 2026 Orions Melody. Projekt Profesional për Studentët e Artit.</footer>
+
+    <script>
+        const products = [
+            { id: 1, name: "Yamaha Concert Piano", price: 14500, cat: "piano", isNew: true, stars: 5, img: "https://www.thepianoshopbath.co.uk/wp-content/uploads/2018/02/Yamaha-U10A-Upright-01-1.jpg", desc: "Pianoja me e mire per koncerte klasike, druri bredhi i perpunuar." },
+            { id: 2, name: "Fender Stratocaster", price: 1250, cat: "guitar", isNew: false, stars: 4, img: "https://knowyourvintageguitars.be/cdn/shop/files/61E3F4CB-BE88-4764-8867-06A64580E03E_3024x.jpg?v=1727627909", desc: "Klasikja e Rock-ut dhe Blues-it. Tingull i paster." },
+            { id: 3, name: "Pearl Master Drums", price: 3450, cat: "drums", isNew: true, stars: 5, img: "https://media.rainpos.com/11035/331016.jpg", desc: "Set baterish profesionale me rezonance te larte." },
+            { id: 4, name: "Gibson Les Paul", price: 4000, cat: "guitar", isNew: true, stars: 5, img: "https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=600", desc: "Fuqi dhe tonalitet i ngrohte per cdo rryme muzikore." },
+            { id: 5, name: "Yamaha Dtrum Se", price: 2950, cat: "drums", isNew: false, stars: 5, img: "https://i.pinimg.com/736x/37/b0/5b/37b05be27613a398fc29182b402f23a3.jpg", desc: "Nje nder setet me te mira te baterive" },
+            { id: 6, name: "Roland Digital Piano", price: 1100, cat: "piano", isNew: false, stars: 4, img: "https://i.ebayimg.com/images/g/P0QAAOSwrdFnsr26/s-l1200.png", desc: "Piano elektrike me ndjeshmeri maksimale te tasteve." },
+            { id: 7, name: "Studio Headphones", price: 220, cat: "acc", isNew: true, stars: 5, img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600", desc: "Monitorim audio perfekt per regjistrime ne studio." },
+            { id: 8, name: "Saxophone Alto", price: 1800, cat: "other", isNew: false, stars: 4, img: "https://images.unsplash.com/photo-1573871669414-010dbf73ca84?w=600", desc: "Instrument frymor per jazz dhe muzike moderne." },
+            { id: 9, name: "Violin", price: 1900, cat: "other", isNew: true, stars: 4.5, img: "https://melodija.hr/wp-content/uploads/2023/10/violina-kraljica-orkestra.webp", desc: "Instrumente të rëndësishme në një shumëllojshmëri të gjerë të zhanreve muzikore. Ata janë më të spikatur në traditën klasike si një ansamble"},
+            { id: 10, name: "Tama Drum Set", price: 3700, cat: "drums", isNew: false, stars: 4, img: "https://drumcenternh.com/cdn/shop/products/img_2275_copy.jpg?v=1695362743", desc: "Vet Lars Ulrich, nje nga bateristet ne bot i perdor kete lloj drumset" },
+            { id: 11, name: "Tela Kitaresh", price: 15, cat: "acc", isNew: false, stars: 4, img: "https://laz-img-sg.alicdn.com/p/4364aa5746634105424a6d56b1c2ab99.jpg", desc: "High quality guitar strings for you" },
+            { id: 12, name: "Bass Ibanez 5 string", price: 1700, cat: "guitar", isNew: false, stars: 5, img: "https://i.pinimg.com/1200x/ad/99/24/ad9924308dbf099de176a5836e5b7de7.jpg", desc: "Nje instrument i rendesishem por dhe vet Ibanez ka ritmin perfekt per ty" },
+            { id: 13, name: "Guitar Capo", price: 50, cat: "acc", isNew: false, stars: 3, img: "https://storage.googleapis.com/stateless-blog-g4m-co-uk/2024/01/Featured-image-How-To-Use-a-Capo.jpg", desc: "Pajisje e vogël si kapëse, duke vepruar si një arrë e lëvizshme për të rritur lartësinë e tonit"},
+            { id: 14, name: "P Bass", price: 2700, cat: "guitar", isNew: false, stars: 5, img: "https://i.pinimg.com/1200x/e6/ec/a7/e6eca713d3828b0479e5080880a19d7f.jpg", desc: "Nje bass me tonin e ulet dhe kualitetin perfekt per cdo rryme muzikore." },
+            { id: 15, name: "Harp", price: 3000, cat: "other", isNew: false, stars: 4, img: "https://organology.net/wp-content/uploads/2025/02/Harp-img-1.jpg", desc: "Një instrument i lashtë me tela me një rezonator dhe një kornizë trekëndëshe me tela të shumëfishta të klikuara me dorë." },
+            { id: 16, name: "Drum Sticks", price: 25, cat: "acc", isNew: false, stars: 4, img: "https://images.squarespace-cdn.com/content/v1/6054bf43a7a38f4fd2828c07/1619984438192-CGITX9HBODM9R5Z6Q01S/playing-drums-with-sticks-and-brushes.jpg", desc: "çekiç perkusioni që përdoret veçanërisht për të luajtur daulle me grep, daulle me bateri dhe disa instrumente të tjera perkusioni" },
+            { id: 17, name: "Steinway Piano", price: 10000, cat: "piano", isNew: false, stars: 5, img: "https://www.chamberlainpianos.co.uk/cdn/shop/files/steinway-a_1.jpg?v=1754478863", desc: "Nje bass me tonin e ulet dhe kualitetin perfekt per cdo rryme muzikore." },
+        ]
+
+        let cart = [];
+        let activeProd = null;
+        let selectedQty = 1;
+
+        // --- RENDER PRODUCTS ---
+        function render(list) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = list.map(p => `
+                <div class="card" onclick="openModal(${p.id})">
+                    <img src="${p.img}">
+                    <div class="card-body">
+                        <h3>${p.name}</h3>
+                        <p class="card-price">${p.price} €</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // --- SEARCH LOGIC ---
+        document.getElementById('liveSearch').oninput = (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.name.toLowerCase().includes(term));
+            render(filtered);
+        };
+
+        // --- FILTER LOGIC ---
+        function filterByCat(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            showContainer('shopPage');
+            const filtered = cat === 'all' ? products : products.filter(p => p.cat === cat);
+            render(filtered);
+        }
+
+        function filterByGlobal(type) {
+            showContainer('shopPage');
+            const filtered = type === 'all' ? products : products.filter(p => p.isNew === true);
+            document.getElementById('shopHeadline').innerText = type === 'new' ? "Koleksionet e Reja (2026)" : "Katalogu Premium";
+            render(filtered);
+        }
+
+        // --- CONTAINER SWITCH ---
+        function showContainer(id) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active-container'));
+            document.getElementById(id).classList.add('active-container');
+            document.getElementById('heroSec').style.display = id === 'aboutPage' ? 'none' : 'flex';
+            document.getElementById('catBar').style.display = id === 'aboutPage' ? 'none' : 'flex';
+        }
+
+        function showMainPage() { showContainer('shopPage'); filterByGlobal('all'); }
+
+        // --- MODAL & QTY ---
+        function openModal(id) {
+            activeProd = products.find(p => p.id === id);
+            selectedQty = 1;
+            document.getElementById('qtyVal').innerText = selectedQty;
+            document.getElementById('mImg').src = activeProd.img;
+            document.getElementById('mTitle').innerText = activeProd.name;
+            document.getElementById('mPrice').innerText = activeProd.price + " €";
+            document.getElementById('mDesc').innerText = activeProd.desc;
+            document.getElementById('mStars').innerHTML = '★'.repeat(activeProd.stars) + '☆'.repeat(5-activeProd.stars);
+            document.getElementById('prodModal').style.display = 'flex';
+        }
+
+        function changeQty(v) {
+            selectedQty += v;
+            if(selectedQty < 1) selectedQty = 1;
+            document.getElementById('qtyVal').innerText = selectedQty;
+        }
+
+        function closeModal(mId) { document.getElementById(mId).style.display = 'none'; }
+
+        // --- CART SYSTEM ---
+        function handleAddToCart() {
+            const exists = cart.find(i => i.id === activeProd.id);
+            if(exists) exists.qty += selectedQty;
+            else cart.push({ ...activeProd, qty: selectedQty });
+            
+            updateCartUI();
+            alert(`${selectedQty} copë të ${activeProd.name} u shtuan!`);
+            closeModal('prodModal');
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartBadgeCount').innerText = cart.reduce((a, b) => a + b.qty, 0);
+            const list = document.getElementById('cartListItems');
+            let total = 0;
+            list.innerHTML = cart.map((item, idx) => {
+                total += (item.price * item.qty);
+                return `<div class="cart-row">
+                    <div><b>${item.name}</b><br><small>${item.qty} x ${item.price}€</small></div>
+                    <span class="del-item" onclick="removeFromCart(${idx})"><i class="fas fa-trash"></i></span>
+                </div>`;
+            }).join('');
+            document.getElementById('cartTotalSum').innerText = total + " €";
+        }
+
+        function removeFromCart(idx) { cart.splice(idx, 1); updateCartUI(); }
+        function openCart() { updateCartUI(); document.getElementById('cartModal').style.display = 'flex'; }
+
+        // --- PROFILE LOGIC ---
+        function openProfile() { toggleEdit(false); document.getElementById('profileModal').style.display = 'flex'; }
+        function toggleEdit(e) {
+            document.getElementById('profView').style.display = e ? 'none' : 'block';
+            document.getElementById('profEdit').style.display = e ? 'block' : 'none';
+            if(e) {
+                document.getElementById('inName').value = document.getElementById('pDispName').innerText;
+                document.getElementById('inEmail').value = document.getElementById('pDispEmail').innerText;
+            }
+        }
+        function saveProfile() {
+            document.getElementById('pDispName').innerText = document.getElementById('inName').value;
+            document.getElementById('pDispEmail').innerText = document.getElementById('inEmail').value;
+            toggleEdit(false);
+        }
+
+        // Init
+        render(products);
+    </script>
+</body>
+</html>
